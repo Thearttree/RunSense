@@ -9,8 +9,8 @@
 // 绿灯 ×3：GPIO5 / 6 / 7，每颗串限流电阻，负极→GND
 //
 // ===== 三档 LED 行为 =====
-// 低档（低于中档阈值）      ：红灯灭，绿灯慢呼吸
-// 中档（中档阈值 ≤ 速度 ≤ 阈值）：红+绿同时亮/灭 = 黄灯慢闪（预警）
+// 低档（低于中档阈值）      ：红灯灭，绿灯慢呼吸（周期 2.6s）
+// 中档（中档阈值 ≤ 速度 ≤ 阈值）：红灯灭，三个绿灯一起快速呼吸闪烁（周期 0.6s）
 // 高档（超过阈值）          ：绿灯灭，红灯 1→2→3 流水（报警），保持 500ms
 //
 // 阈值学习：串口发送 s，倒计时 3 秒后运动 15 秒，取采样均值作为阈值并存入 NVS
@@ -26,10 +26,9 @@ constexpr float MID_RATIO = 0.5f;               // 中档阈值 = 阈值 × 0.5
 constexpr uint32_t SAMPLE_MS = 10;              // 采样间隔 10ms（100Hz）
 constexpr uint32_t RED_STEP_MS = 70;            // 红灯流水步进
 constexpr uint32_t ALARM_HOLD_MS = 500;         // 超过阈值后红灯保持
-constexpr uint32_t YELLOW_BLINK_MS = 400;       // 中档黄灯亮/灭各 400ms
-constexpr uint32_t BREATH_MS = 2600;            // 绿灯呼吸周期
-constexpr int GREEN_MAX = 200;                  // 绿灯呼吸最大 PWM
-constexpr int YELLOW_GREEN_DUTY = 150;          // 黄灯时绿灯 PWM（与红灯叠加）
+constexpr uint32_t MID_BREATH_MS = 600;         // 中档：三个绿灯一起快速呼吸闪烁的周期
+constexpr uint32_t BREATH_MS = 2600;            // 低档：绿灯慢呼吸周期
+constexpr int GREEN_MAX = 200;                  // 绿灯最大 PWM
 constexpr uint32_t RECORD_MS = 15000;           // 阈值学习时长
 constexpr uint32_t PRINT_MS = 250;
 
@@ -257,7 +256,7 @@ void recordThreshold() {
   Serial.println(saved ? "SAVED: retained after power OFF."
                        : "NOT SAVED: active until power OFF only.");
   Serial.printf("For a fixed constant: const float THRESHOLD = %.3ff;\n", threshold);
-  Serial.println("LOW -> green breathing | MID -> yellow blink | HIGH -> red chase");
+  Serial.println("LOW -> green slow breathing | MID -> 3 green fast breathing blink | HIGH -> red chase");
   Serial.println("Send s to replace threshold, or d to reset default.");
 
   zone = ZONE_LOW;
@@ -269,7 +268,7 @@ void recordThreshold() {
 // ===== 灯光渲染 =====
 const char *zoneName(Zone z) {
   if (z == ZONE_HIGH) return "HIGH/RED";
-  if (z == ZONE_MID) return "MID/YELLOW";
+  if (z == ZONE_MID) return "MID/GREEN_FAST";
   return "LOW/GREEN";
 }
 
@@ -293,12 +292,13 @@ void renderLights(uint32_t now) {
     }
 
   } else if (zone == ZONE_MID) {
-    // 中档：红 + 绿同时亮/灭 = 黄灯慢闪
-    bool on = ((now - blinkStart) / YELLOW_BLINK_MS) % 2 == 0;
-    for (int i = 0; i < 3; ++i) {
-      digitalWrite(RED[i], on ? HIGH : LOW);
-      analogWrite(GREEN[i], on ? YELLOW_GREEN_DUTY : 0);
-    }
+    // 中档：红灯灭，三个绿灯一起快速呼吸闪烁
+    for (int i = 0; i < 3; ++i) digitalWrite(RED[i], LOW);
+
+    uint32_t phase = (now - blinkStart) % MID_BREATH_MS;
+    float brightness = 0.5f - 0.5f * cosf(2.0f * PI * phase / (float)MID_BREATH_MS);
+    int duty = static_cast<int>(GREEN_MAX * brightness + 0.5f);
+    for (int i = 0; i < 3; ++i) analogWrite(GREEN[i], duty);
 
   } else {
     // 低档：红灯灭，绿灯慢呼吸
@@ -363,7 +363,7 @@ void setup() {
 
   Serial.printf("READY. Threshold=%.2f deg/s | MID=%.2f deg/s\n",
                 threshold, midThreshold);
-  Serial.println("LOW: green breathing | MID: yellow blink | HIGH: red chase");
+  Serial.println("LOW: green slow breathing | MID: 3 green fast blink | HIGH: red chase");
   Serial.println("Send s to learn a new threshold (15s), d to reset default.");
 }
 
