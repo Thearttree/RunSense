@@ -2,7 +2,7 @@
 
 - 归档日期：2026-12-22（UTC）。
 - 来源：本次对话中上一轮交付的 `RunSense_LearnThreshold.ino` 完整源码；不是从用户开发板读取的固件。
-- 用户已授权将本次最新代码保存到现有 GitHub 仓库 `distributed-layout` 分支的“GBH 的工作”目录。
+- 用户已授权将本次最新代码保存到现有 GitHub 仓库 `distributed-layout` 分支的“ChatGPT的工作”目录。
 - 状态：**待编译、待烧录、待实机采集**。此前单传感器读数及六灯顺序点亮的结果，不代表本版通过测试。
 - [打开完整 Arduino 程序](RunSense_LearnThreshold/RunSense_LearnThreshold.ino)。
 

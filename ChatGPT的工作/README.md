@@ -1,4 +1,4 @@
-# GBH 的工作
+# ChatGPT的工作
 
 RunSense 经用户明确授权后保存的代码快照与工作记录。归档位置为 `Thearttree/RunSense` 的 `distributed-layout` 分支（用户在 Trae 中使用的分支）。
 
