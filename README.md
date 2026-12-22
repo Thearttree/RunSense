@@ -30,6 +30,9 @@
 | 04 | 2026-11-20 | 完整系统：双 MPU + FSR402 + OLED + LED（时间归一化速度、速度/压力双触发） | `tests/04_full_system/` | 通过 |
 | 05 | 2026-12-21 | 焊接重连版：双 MPU6050（大腿 0x68 / 小腿 0x69）+ 六颗 LED | `tests/05_soldered_dual_mpu_led/` | 待测试 |
 | 06 | 2026-12-22 | **分布式布局版**：大腿主控+MPU+OLED+六灯，小腿 MPU，足底 FSR 可选 | `tests/06_distributed_layout/` | 待测试 |
+| 07 | 2026-12-22 | 单 MPU6050 陀螺仪测试：绿灯呼吸 / 红灯流水 | `tests/07_sphere_controller/` | 原始测试版 |
+| 08 | 2026-12-22 | 单 MPU6050 15 秒学习阈值并保存到 NVS | `tests/08_RunSense_LearnThreshold/` | 原始测试版 |
+| 09 | 2026-12-22 | **最终融合版**：单 MPU6050 三档 LED（低=绿灯呼吸 / 中=黄灯慢闪 / 高=红灯流水）+ 阈值学习保存 | `tests/09_RunSense_ThreeZone/` | 最新 |
 
 > 说明：02 与 03 是同一份代码的两个历史文件，保留以还原调试时间线。单板焊接版接线见 [docs/接线方案_焊接版.md](docs/接线方案_焊接版.md)。
 
